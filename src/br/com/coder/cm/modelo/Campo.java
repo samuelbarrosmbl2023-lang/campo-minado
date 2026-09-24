@@ -153,5 +153,9 @@ public class Campo {
         notificarObservadores(CampoEvento.REINICIAR);
     }
 
+    public List<Campo> getVizinhos() {
+        return vizinhos;
+    }
+
 
 }

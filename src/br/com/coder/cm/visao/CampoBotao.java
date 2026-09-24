@@ -7,6 +7,8 @@ import br.com.coder.cm.modelo.Tabuleiro;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 
@@ -19,16 +21,47 @@ public class CampoBotao extends JButton implements CampoObservador, MouseListene
 
     private Campo campo;
     private Tabuleiro tabuleiro;
+    private final Color BG_DESTAQUE = new Color(150, 150, 150);
+    private PainelTabuleiro painel;
 
-    public CampoBotao(Campo campo, Tabuleiro tabuleiro) {
+    public CampoBotao(Campo campo, Tabuleiro tabuleiro, PainelTabuleiro painel) {
         this.campo = campo;
         this.tabuleiro = tabuleiro;
+        this.painel = painel;
+
         setBorder(BorderFactory.createBevelBorder(0));
         setOpaque(true);
         setBackground(BG_PADRAO);
 
         addMouseListener(this);
         campo.registrarObservador(this);
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                ajustarFonte();
+            }
+        });
+    }
+
+    private void ajustarFonte() {
+        int tamanho = Math.max(12, Math.min(getWidth(), getHeight()) / 2);
+
+        setFont(getFont().deriveFont(Font.BOLD, (float) tamanho));
+    }
+
+    public void destacar() {
+        setBackground(BG_DESTAQUE);
+    }
+
+    public void restaurarCor() {
+        if (campo.isAberto()) {
+            aplicarEstiloAbrir();
+        } else if (campo.isMarcado()) {
+            aplicarEstiloMarcar();
+        } else {
+            aplicarEstiloPadrao();
+        }
     }
 
     @Override
@@ -110,13 +143,15 @@ public class CampoBotao extends JButton implements CampoObservador, MouseListene
 
     @Override
     public void mouseClicked(MouseEvent e) {
-
+        if (e.getButton() == 1) {
+            tabuleiro.abrir(campo.getLinha(), campo.getColuna());
+        }
     }
 
     @Override
     public void mousePressed(MouseEvent e) {
         if (e.getButton() == 1) {
-            tabuleiro.abrir(campo.getLinha(), campo.getColuna());
+            painel.destacarVizinhos(campo);
         } else {
             tabuleiro.alternarMarcacao(campo.getLinha(), campo.getColuna());
         }
@@ -124,7 +159,9 @@ public class CampoBotao extends JButton implements CampoObservador, MouseListene
 
     @Override
     public void mouseReleased(MouseEvent e) {
-
+        if (e.getButton() == 1) {
+            painel.removerDestaque(campo);
+        }
     }
 
     @Override

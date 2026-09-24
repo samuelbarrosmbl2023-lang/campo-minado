@@ -55,21 +55,23 @@ public class Tabuleiro implements CampoObservador{
                 .ifPresent(c -> {
                     boolean abriu = c.abrir();
 
-                    if (abriu && !c.isMinado()) {
-                        movimentos++;
+                    if (!abriu || c.isMinado() || objetiboAlcancado()) {
+                        return;
+                    }
 
-                        if (movimentos == 5) {
-                            embaralharMinas();
+                    movimentos++;
 
-                            campos.forEach(Campo::atualizar);
+                    if (movimentos == 5) {
+                        embaralharMinas();
 
-                            movimentos = 0;
-                            notificarMovimento();
+                        campos.forEach(Campo::atualizar);
 
-                            JOptionPane.showMessageDialog(null, "MUDOU!");
-                        } else {
-                            notificarMovimento();
-                        }
+                        movimentos = 0;
+                        notificarMovimento();
+
+                        JOptionPane.showMessageDialog(null, "MUDOU!");
+                    } else {
+                        notificarMovimento();
                     }
                 });
     }
